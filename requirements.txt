@@ -13,3 +13,6 @@ pydantic-settings==2.15.0
 PyJWT==2.15.1
 # PyJWT[crypto], listed on its own for the same reason.
 cryptography==50.0.2
+# fastapi's telemetry imports opentelemetry._logs, which 1.46 deprecates with a
+# warning; the tests run with -W error, so stay on the last release without it.
+opentelemetry-api==1.45.3
