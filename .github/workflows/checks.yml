@@ -32,6 +32,8 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - run: python -m pip install -r requirements-dev.txt
+      - name: Audit pinned dependencies for known vulnerabilities
+        run: python -m pip install pip-audit==2.10.1 && pip-audit -r requirements.txt --no-deps --disable-pip
       - run: bash ci/validate.sh
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
