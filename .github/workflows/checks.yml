@@ -9,6 +9,26 @@ concurrency:
   group: dashboard-api-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  # develop -> staging -> main only, and main only with code staging (UAT) ran: prod takes main's image by digest.
+  promotion:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.head_ref || 'fork' }}
+        run: bash ci/check_promotion.sh pull-request "$BASE" "$HEAD"
+      - if: github.event_name == 'push'
+        run: bash ci/check_promotion.sh main
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dashboard-api-release
+          path: reports/release.json
+          if-no-files-found: error
   contracts:
     runs-on: ubuntu-latest
     timeout-minutes: 15
