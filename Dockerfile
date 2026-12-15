@@ -9,6 +9,11 @@ COPY --from=builder /app/wheels /wheels
 RUN pip install --no-cache /wheels/*
 
 COPY ./app /app/app
+# Run as an unprivileged user (numeric uid so Kubernetes runAsNonRoot can verify it).
+# The app only reads /app and listens on 8000; gunicorn's worker heartbeat files go to /tmp.
+RUN groupadd --system --gid 10001 app \
+ && useradd --system --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin app
+USER 10001:10001
 # gunicorn (22+) opens a control socket under $HOME by default. Nothing uses
 # it, and on a read-only root filesystem it logs an error at every start. Set
 # through the environment so it also applies when a deployment overrides CMD.
