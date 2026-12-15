@@ -6,6 +6,12 @@ no credential IDs or live jobs are introduced. GitHub Actions uses an owned
 PostgreSQL 15 service for reporting/authentication tests and builds the root
 Dockerfile independently. Both paths preserve nonzero exits and JUnit results.
 
+Promotion is checked by `ci/check_promotion.sh` in both GitHub Actions (job
+`promotion`) and Jenkins. Pull requests must go `develop` → `staging` → `main`.
+On `main`, the production gate requires main's git tree to be the tree of a
+`staging` commit and archives `reports/release.json`. Prod runs main's image,
+copied by digest from the image UAT ran, so main must never hold untested code.
+
 Run `bash ci/run-isolated.sh` for the full isolated local equivalent. See
 [ci/README.md](../ci/README.md) for commands, artifact handling and cleanup.
 The no-skip gate fails a run that omits its database tests. Source and test
