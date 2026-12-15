@@ -29,7 +29,8 @@ case "${1:-}" in
     tree=$(git rev-parse "$commit^{tree}")
     source=https://github.com/Centre-for-Open-Societal-Systems/livestock-registry-dashbaord-api.git
     git fetch --quiet --no-tags --filter=blob:none "$source" +refs/heads/staging:refs/remotes/promotion/staging
-    tested=$(git log --format='%H %T' refs/remotes/promotion/staging | awk -v t="$tree" '$2 == t {print $1; exit}')
+    # awk reads to the end: stopping early would end git log with SIGPIPE, which pipefail turns into a failure.
+    tested=$(git log --format='%H %T' refs/remotes/promotion/staging | awk -v t="$tree" '$2 == t && !found {print $1; found = 1}')
     [ -n "$tested" ] || stop "main $commit (tree $tree) matches no staging commit: main holds code UAT never ran.
       Change develop, promote develop -> staging, then staging -> main with a merge commit."
     mkdir -p reports
